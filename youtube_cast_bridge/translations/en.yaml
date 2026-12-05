@@ -7,7 +7,7 @@ configuration:
     description: Long-lived token created in Music Assistant (Settings → Profile).
   speakers:
     name: Speakers
-    description: "One cast target per entry. name = shown in YouTube, player = MA player name or player_id."
+    description: "One speaker per entry, name exactly as in Music Assistant. Optional player: different MA name or player_id."
   show_pairing_code:
     name: Show TV code as notification
     description: Shows the pairing code in Home Assistant. Turn off once all phones are paired.

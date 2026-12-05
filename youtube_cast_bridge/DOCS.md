@@ -4,29 +4,51 @@ Macht jeden Music-Assistant-Player zu einem Cast-Ziel in der **YouTube**- und **
 Die Kopplung läuft über **„Mit TV-Code verknüpfen“**, also über die YouTube-Server. Das Handy und
 Home Assistant müssen dafür **nicht** im selben Netz oder VLAN sein.
 
-## Voraussetzungen
+## Voraussetzung
 
-- Music Assistant 2.7 oder neuer mit eingerichtetem **YouTube-Music**-Provider (dein Premium-Konto)
-- Ein **Long-Lived-Token** aus Music Assistant: MA → Einstellungen → Profil → Token erstellen
+Music Assistant 2.7 oder neuer, in dem **YouTube Music** schon eingerichtet ist und funktioniert.
+Teste das kurz: In Music Assistant einen Titel aus YouTube Music auf einem Lautsprecher abspielen.
 
 ## Einrichtung
 
-1. Unter **Konfiguration** `ma_token` eintragen und unter `speakers` die Lautsprecher anlegen:
-   ```yaml
-   speakers:
-     - name: Wohnzimmer      # so heißt er in der YouTube-App
-       player: Wohnzimmer    # Name oder player_id in Music Assistant
-     - name: Küche
-       player: Küche
-   ```
-   Beim Start schreibt das Add-on alle verfügbaren MA-Player mit ihrer `player_id` ins Log.
-2. Add-on starten. Pro Lautsprecher erscheint in Home Assistant eine Benachrichtigung mit dem **TV-Code**
-   (steht auch im Log, wird alle 5 Minuten erneuert).
-3. Am Handy: **YouTube → Profilbild → Einstellungen → „Auf dem Fernseher ansehen“ → „TV-Code eingeben“**.
-4. Ab jetzt erscheint der Lautsprecher im **Cast-Menü** von YouTube und YouTube Music.
+**1. Token in Music Assistant erstellen**
+Music Assistant öffnen → links unten auf dein Profil → **Token erstellen** → den langen Text kopieren.
 
-Jedes Handy wird einmal pro Lautsprecher gekoppelt. Mehrere Handys können gleichzeitig verbunden sein
-und teilen sich die Warteschlange. Wenn alle gekoppelt sind, `show_pairing_code` ausschalten.
+**2. Add-on konfigurieren**
+Add-on → Reiter **Konfiguration** → oben rechts **⋮ → Als YAML bearbeiten**:
+
+```yaml
+ma_url: http://127.0.0.1:8095
+ma_token: HIER_DEN_TOKEN_EINFÜGEN
+speakers:
+  - name: Wohnzimmer
+  - name: Küche
+show_pairing_code: true
+dial_base_port: 8101
+log_level: info
+```
+
+Unter `speakers` trägst du die Lautsprecher **genau so ein, wie sie in Music Assistant heißen**.
+Unter diesem Namen erscheinen sie auch in der YouTube-App. Speichern.
+
+**3. Starten und Protokoll prüfen**
+Reiter **Info → Starten**, dann Reiter **Protokoll**. Ganz oben stehen alle Player aus Music Assistant.
+Pro Lautsprecher muss eine Zeile wie `[Wohnzimmer] → MA-Player "Wohnzimmer"` kommen.
+Steht dort `nicht gefunden`, ist der Name falsch geschrieben: Namen aus der Liste übernehmen, speichern, neu starten.
+
+*Optional:* Soll der Lautsprecher in YouTube anders heißen als in Music Assistant, gib den MA-Namen extra an:
+```yaml
+  - name: Wohnzimmer      # Anzeige in YouTube
+    player: Denon PMA-150H  # Name in Music Assistant
+```
+
+**4. Handy koppeln**
+In Home Assistant erscheint pro Lautsprecher eine Benachrichtigung mit einem **TV-Code**.
+Der Code steht auch im Protokoll und erneuert sich alle 5 Minuten.
+Am Handy: **YouTube → Profilbild bzw. „Du“ → Zahnrad (Einstellungen) → „Auf dem Fernseher ansehen“ → „TV-Code eingeben“**.
+
+Danach erscheint der Lautsprecher im **Cast-Symbol** von YouTube und YouTube Music. Jedes weitere Handy
+koppelst du genauso, einmal pro Lautsprecher. Sind alle gekoppelt, `show_pairing_code: false` setzen.
 
 ## So funktioniert es
 
@@ -48,6 +70,6 @@ den Lautsprecher frei.
 ## Fehlersuche
 
 - `Token ungültig`: Token in MA neu erstellen.
-- `MA-Player … nicht gefunden`: Name oder `player_id` exakt aus der Liste im Log übernehmen.
+- `MA-Player … nicht gefunden`: Namen exakt aus der Player-Liste im Protokoll übernehmen.
 - Titel startet nicht: Prüfen, ob der YouTube-Music-Provider in MA funktioniert (dort direkt etwas abspielen).
 - `log_level: debug` liefert auch das Protokoll der YouTube-Seite.

@@ -20,10 +20,12 @@ const log = {
   debug: (m) => level >= 3 && console.log(`${ts()} DEBUG ${m}`)
 };
 
-const speakers = (opts.speakers ?? []).filter((s) => s?.name && s?.player);
+const speakers = (opts.speakers ?? [])
+  .filter((s) => s?.name)
+  .map((s) => ({ ...s, player: s.player?.trim() || s.name }));
 if (speakers.length === 0) {
   log.error('Keine Lautsprecher konfiguriert. Unter "Konfiguration" → speakers mindestens einen Eintrag anlegen.');
-  log.error('Beispiel:  - name: Wohnzimmer\n             player: Wohnzimmer   (Name oder player_id aus Music Assistant)');
+  log.error('Beispiel:  - name: Wohnzimmer   (genau so, wie der Player in Music Assistant heißt)');
 }
 
 const slug = (s) => s.toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'speaker';

@@ -7,7 +7,7 @@ configuration:
     description: Long-Lived-Token aus Music Assistant (Einstellungen → Profil → Token erstellen).
   speakers:
     name: Lautsprecher
-    description: "Pro Eintrag ein Cast-Ziel in der YouTube-App. name = Anzeige in YouTube, player = Name oder player_id des MA-Players."
+    description: "Pro Eintrag ein Lautsprecher, Name genau wie in Music Assistant. Optional player: abweichender MA-Name oder player_id."
   show_pairing_code:
     name: TV-Code als Benachrichtigung anzeigen
     description: Zeigt den Kopplungscode in Home Assistant an. Nach dem Koppeln aller Handys ausschalten.
