@@ -17,6 +17,9 @@ export default class MAPlayer extends Player {
   #endHandled = false;
   #busy = 0; // >0 while our own commands are running -> ignore transient MA states
   #lastVolume = { level: 50, muted: false };
+  #volumeOverride = null; // optimistic volume while MA/the speaker catch up: { level, muted, until }
+  #volumeTimer = null; // debounce: only the latest volume of a quick series is sent to MA
+  #pendingVolume = null;
 
   constructor(ma, name, log) {
     super();
@@ -71,7 +74,21 @@ export default class MAPlayer extends Player {
   #onEvent(e) {
     if (!this.playerId || e.object_id !== this.playerId) return;
     if (e.event === 'player_updated' && e.data) {
+      const prevVol = this.#player ? { level: this.#player.volume_level, muted: !!this.#player.volume_muted } : null;
       this.#player = e.data;
+      const vol = { level: e.data.volume_level, muted: !!e.data.volume_muted };
+      if (typeof vol.level !== 'number') return;
+      const ov = this.#volumeOverride;
+      if (ov) {
+        // speaker has reached what the phone asked for -> drop the override
+        if (vol.level === ov.level && vol.muted === ov.muted) this.#volumeOverride = null;
+        return;
+      }
+      // volume changed outside YouTube (HA dashboard, MA app, buttons) -> move the slider on the phone
+      if (prevVol && (prevVol.level !== vol.level || prevVol.muted !== vol.muted) && this.#owned) {
+        this.#lastVolume = vol;
+        this.notifyExternalStateChange().catch(() => {});
+      }
       return;
     }
     if (e.event === 'queue_time_updated' && this.#queue) {
@@ -219,20 +236,42 @@ export default class MAPlayer extends Player {
   }
 
   async doSetVolume(volume) {
+    const level = Math.max(0, Math.min(100, Math.round(volume.level)));
+    const target = { level, muted: !!volume.muted };
+    // Answer the phone immediately with the new value, so its slider doesn't jump back
+    // while Music Assistant -> Home Assistant -> speaker are still applying it.
+    this.#volumeOverride = { ...target, until: Date.now() + 4000 };
+    this.#lastVolume = target;
+    this.#pendingVolume = target;
+    clearTimeout(this.#volumeTimer);
+    this.#volumeTimer = setTimeout(() => this.#flushVolume(), 150);
+    return true;
+  }
+
+  async #flushVolume() {
+    const v = this.#pendingVolume;
+    this.#pendingVolume = null;
+    if (!v || !this.playerId) return;
     try {
-      await this.#ma.command('players/cmd/volume_set', { player_id: this.playerId, volume_level: Math.round(volume.level) });
-      if (this.#player?.volume_muted !== volume.muted) {
-        await this.#ma.command('players/cmd/volume_mute', { player_id: this.playerId, muted: volume.muted });
+      const curMuted = !!this.#player?.volume_muted;
+      if (v.muted !== curMuted) {
+        await this.#ma.command('players/cmd/volume_mute', { player_id: this.playerId, muted: v.muted });
       }
-      this.#lastVolume = { ...volume };
-      return true;
+      if (!v.muted || typeof this.#player?.volume_level !== 'number' || this.#player.volume_level !== v.level) {
+        await this.#ma.command('players/cmd/volume_set', { player_id: this.playerId, volume_level: v.level });
+      }
+      if (this.#volumeOverride) this.#volumeOverride.until = Date.now() + 4000;
     } catch (err) {
       this.#log.warn(`[${this.#name}] Lautstärke fehlgeschlagen: ${err.message}`);
-      return false;
+      this.#volumeOverride = null;
+      this.notifyExternalStateChange().catch(() => {}); // show the real volume again
     }
   }
 
   async doGetVolume() {
+    const ov = this.#volumeOverride;
+    if (ov && (Date.now() < ov.until || this.#pendingVolume)) return { level: ov.level, muted: ov.muted };
+    this.#volumeOverride = null;
     if (this.#player && typeof this.#player.volume_level === 'number') {
       return { level: this.#player.volume_level, muted: !!this.#player.volume_muted };
     }

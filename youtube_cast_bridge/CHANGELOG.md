@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.4
+- Lautstärke: Regler am Handy springt nicht mehr zurück, schnelle Tastendrücke werden zusammengefasst, Änderungen aus Home Assistant erscheinen am Handy.
+
 ## 1.0.3
 - Fix: Nach einem Neustart von Music Assistant werden die Lautsprecher automatisch wiedergefunden (vorher blieb die Zuordnung leer).
 - Prüft die YouTube-Music-Quelle erneut, sobald sich die Quellen in MA ändern.
