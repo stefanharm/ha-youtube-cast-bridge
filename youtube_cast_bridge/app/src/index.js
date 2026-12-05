@@ -105,6 +105,18 @@ ma.on('ready', async () => {
     log.error(`[MA] Spielerliste nicht abrufbar: ${err.message}`);
     return;
   }
+  try {
+    const provs = await ma.command('providers');
+    const ytm = (provs ?? []).filter((p) => p.domain === 'ytmusic');
+    if (ytm.length === 0) {
+      log.error('[MA] Keine YouTube-Music-Quelle in Music Assistant eingerichtet! ' +
+        'MA → Einstellungen → Musikquellen → hinzufügen → YouTube Music. Ohne sie kann nichts abgespielt werden.');
+    } else if (!ytm.some((p) => p.available !== false)) {
+      log.error('[MA] YouTube-Music-Quelle ist eingerichtet, aber nicht verfügbar (Anmeldung/Cookie in MA prüfen).');
+    } else {
+      log.info(`[MA] YouTube-Music-Quelle gefunden: ${ytm.map((p) => p.instance_id).join(', ')}`);
+    }
+  } catch { /* providers command not available */ }
   log.info('[MA] Verfügbare Player:');
   for (const p of players) log.info(`        - "${p.name}"  (player_id: ${p.player_id})`);
 

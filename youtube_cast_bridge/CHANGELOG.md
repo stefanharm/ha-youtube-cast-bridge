@@ -1,5 +1,8 @@
 # Changelog
 
+## 1.0.2
+- Prüft beim Start, ob in Music Assistant eine YouTube-Music-Quelle eingerichtet ist.
+
 ## 1.0.1
 - `player` ist optional: ohne Angabe wird der gleichnamige Music-Assistant-Player verwendet.
 - Einrichtungsanleitung neu geschrieben.
