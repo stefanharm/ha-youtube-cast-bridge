@@ -14,8 +14,8 @@ Teste das kurz: In Music Assistant einen Titel aus YouTube Music auf einem Lauts
 **1. Token in Music Assistant erstellen**
 Music Assistant öffnen → links unten auf dein Profil → **Token erstellen** → den langen Text kopieren.
 
-**2. Add-on konfigurieren**
-Add-on → Reiter **Konfiguration** → oben rechts **⋮ → Als YAML bearbeiten**:
+**2. App konfigurieren**
+**Einstellungen → Apps → YouTube Cast Bridge** → Reiter **Konfiguration** → oben rechts **⋮ → Als YAML bearbeiten**:
 
 ```yaml
 ma_url: http://127.0.0.1:8095
@@ -52,12 +52,12 @@ koppelst du genauso, einmal pro Lautsprecher. Sind alle gekoppelt, `show_pairing
 
 ## So funktioniert es
 
-YouTube-App ⇄ YouTube-Server ⇄ **dieses Add-on** (gibt sich als „Fernseher“ aus) → Music Assistant
+YouTube-App ⇄ YouTube-Server ⇄ **diese App** (gibt sich als „Fernseher“ aus) → Music Assistant
 (`ytmusic://track/<videoId>`) → Lautsprecher.
 
-Die Warteschlange gehört der YouTube-App: Ist ein Titel zu Ende, holt das Add-on den nächsten aus der App.
+Die Warteschlange gehört der YouTube-App: Ist ein Titel zu Ende, holt die App den nächsten aus der App.
 „Don't stop the music“ wird für die betroffenen MA-Queues deshalb ausgeschaltet. Pause und Play aus
-Home Assistant werden an die App zurückgemeldet. Wird in MA etwas anderes gestartet, gibt das Add-on
+Home Assistant werden an die App zurückgemeldet. Wird in MA etwas anderes gestartet, gibt die App
 den Lautsprecher frei.
 
 ## Grenzen
@@ -65,7 +65,7 @@ den Lautsprecher frei.
 - Es wird nur Audio abgespielt. Bei normalen YouTube-Videos hörst du die Tonspur.
 - Das YouTube-Cast-Protokoll ist inoffiziell (Bibliothek `yt-cast-receiver`). Ändert YouTube etwas,
   hilft meist ein Update der Bibliothek, also die Version in `app/package.json` anheben.
-- Die Kopplungsdaten liegen in `/data`. Add-on neu installieren heißt neu koppeln.
+- Die Kopplungsdaten liegen in `/data`. App neu installieren heißt neu koppeln.
 
 ## Fehlersuche
 
