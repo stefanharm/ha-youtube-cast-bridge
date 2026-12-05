@@ -1,5 +1,5 @@
 name: YouTube Cast Bridge
-version: "1.0.2"
+version: "1.0.3"
 slug: youtube_cast_bridge
 description: Aus der YouTube- und YouTube-Music-App direkt auf Music-Assistant-Lautsprecher casten
 url: https://github.com/stefanharm/ha-youtube-cast-bridge

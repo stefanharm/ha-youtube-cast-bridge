@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.3
+- Fix: Nach einem Neustart von Music Assistant werden die Lautsprecher automatisch wiedergefunden (vorher blieb die Zuordnung leer).
+- Prüft die YouTube-Music-Quelle erneut, sobald sich die Quellen in MA ändern.
+
 ## 1.0.2
 - Prüft beim Start, ob in Music Assistant eine YouTube-Music-Quelle eingerichtet ist.
 

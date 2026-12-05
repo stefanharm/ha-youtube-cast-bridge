@@ -97,41 +97,60 @@ async function startReceiver(b) {
 }
 
 // ---------- map speakers to MA players whenever MA (re)connects ----------
-ma.on('ready', async () => {
-  let players = [];
-  try {
-    players = await ma.command('players/all');
-  } catch (err) {
-    log.error(`[MA] Spielerliste nicht abrufbar: ${err.message}`);
-    return;
-  }
+let mapRetryTimer = null;
+
+async function checkYtMusic() {
   try {
     const provs = await ma.command('providers');
     const ytm = (provs ?? []).filter((p) => p.domain === 'ytmusic');
     if (ytm.length === 0) {
       log.error('[MA] Keine YouTube-Music-Quelle in Music Assistant eingerichtet! ' +
         'MA → Einstellungen → Musikquellen → hinzufügen → YouTube Music. Ohne sie kann nichts abgespielt werden.');
-    } else if (!ytm.some((p) => p.available !== false)) {
-      log.error('[MA] YouTube-Music-Quelle ist eingerichtet, aber nicht verfügbar (Anmeldung/Cookie in MA prüfen).');
-    } else {
-      log.info(`[MA] YouTube-Music-Quelle gefunden: ${ytm.map((p) => p.instance_id).join(', ')}`);
+      return false;
     }
-  } catch { /* providers command not available */ }
-  log.info('[MA] Verfügbare Player:');
-  for (const p of players) log.info(`        - "${p.name}"  (player_id: ${p.player_id})`);
+    if (!ytm.some((p) => p.available !== false)) {
+      log.error('[MA] YouTube-Music-Quelle ist eingerichtet, aber nicht verfügbar (Cookie / PO-Token-Generator prüfen).');
+      return false;
+    }
+    log.info(`[MA] YouTube-Music-Quelle gefunden: ${ytm.map((p) => p.instance_id).join(', ')}`);
+    return true;
+  } catch {
+    return true; // providers command not available – don't block
+  }
+}
 
+async function mapPlayers(reason) {
+  clearTimeout(mapRetryTimer);
+  if (!ma.ready) return;
+  let players = [];
+  try {
+    players = await ma.command('players/all');
+  } catch (err) {
+    log.error(`[MA] Spielerliste nicht abrufbar: ${err.message}`);
+    mapRetryTimer = setTimeout(() => mapPlayers('retry'), 15000);
+    return;
+  }
+  const unmapped = bridges.filter((b) => !b.player.playerId);
+  if (reason === 'ready' || unmapped.length > 0) {
+    log.info(`[MA] Verfügbare Player (${players.length}):`);
+    for (const p of players) log.info(`        - "${p.name}"  (player_id: ${p.player_id})`);
+  }
+  let missing = 0;
   for (const b of bridges) {
     const want = String(b.spk.player).trim().toLowerCase();
     const match = players.find((p) => p.player_id.toLowerCase() === want) ??
       players.find((p) => p.name?.trim().toLowerCase() === want);
     if (!match) {
-      log.error(`[${b.spk.name}] MA-Player "${b.spk.player}" nicht gefunden – Name oder player_id aus der Liste oben eintragen.`);
+      missing++;
+      if (b.player.playerId === null || reason !== 'player_event') {
+        log.warn(`[${b.spk.name}] MA-Player "${b.spk.player}" (noch) nicht gefunden – ich prüfe weiter.`);
+      }
       b.player.playerId = null;
       continue;
     }
+    if (b.player.playerId === match.player_id && reason === 'player_event') continue;
     b.player.playerId = match.player_id;
     log.info(`[${b.spk.name}] → MA-Player "${match.name}" (${match.player_id})`);
-    // MA soll nach einem Titel nichts Eigenes nachschieben – die Warteschlange gehört der YouTube-App.
     for (const [cmd, args] of [
       ['player_queues/dont_stop_the_music', { queue_id: match.player_id, dont_stop_the_music_enabled: false }],
       ['player_queues/autoplay', { queue_id: match.player_id, autoplay_enabled: false }]
@@ -140,6 +159,17 @@ ma.on('ready', async () => {
     }
     await b.player.refreshState();
   }
+  // Players load a few seconds after MA starts – keep looking until all are found.
+  if (missing > 0) mapRetryTimer = setTimeout(() => mapPlayers('retry'), 15000);
+}
+
+ma.on('ready', async () => {
+  await checkYtMusic();
+  await mapPlayers('ready');
+});
+ma.on('event', (e) => {
+  if (e.event === 'player_added' && bridges.some((b) => !b.player.playerId)) mapPlayers('player_event');
+  if (e.event === 'providers_updated') checkYtMusic();
 });
 
 // ---------- start ----------
