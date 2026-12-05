@@ -1,0 +1,14 @@
+{
+  "name": "youtube-cast-bridge",
+  "version": "1.0.0",
+  "description": "Cast from the YouTube / YouTube Music app to Music Assistant players",
+  "type": "module",
+  "main": "src/index.js",
+  "private": true,
+  "engines": { "node": ">=20" },
+  "scripts": { "start": "node src/index.js" },
+  "dependencies": {
+    "ws": "^8.18.0",
+    "yt-cast-receiver": "^2.1.0"
+  }
+}

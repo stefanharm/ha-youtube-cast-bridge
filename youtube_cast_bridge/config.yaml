@@ -1,0 +1,32 @@
+name: YouTube Cast Bridge
+version: "1.0.0"
+slug: youtube_cast_bridge
+description: Aus der YouTube- und YouTube-Music-App direkt auf Music-Assistant-Lautsprecher casten
+url: https://github.com/stefanharm/ha-youtube-cast-bridge
+arch:
+  - aarch64
+  - amd64
+  - armv7
+init: false
+startup: application
+boot: auto
+host_network: true
+homeassistant_api: true
+options:
+  ma_url: "http://127.0.0.1:8095"
+  ma_token: ""
+  speakers:
+    - name: "Wohnzimmer"
+      player: "Wohnzimmer"
+  show_pairing_code: true
+  dial_base_port: 8101
+  log_level: info
+schema:
+  ma_url: url
+  ma_token: password
+  speakers:
+    - name: str
+      player: str
+  show_pairing_code: bool
+  dial_base_port: port
+  log_level: list(error|warn|info|debug)

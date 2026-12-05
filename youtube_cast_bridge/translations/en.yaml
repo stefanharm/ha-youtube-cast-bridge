@@ -1,0 +1,18 @@
+configuration:
+  ma_url:
+    name: Music Assistant URL
+    description: Address of the Music Assistant server. For the MA add-on http://127.0.0.1:8095 usually works.
+  ma_token:
+    name: Music Assistant token
+    description: Long-lived token created in Music Assistant (Settings → Profile).
+  speakers:
+    name: Speakers
+    description: "One cast target per entry. name = shown in YouTube, player = MA player name or player_id."
+  show_pairing_code:
+    name: Show TV code as notification
+    description: Shows the pairing code in Home Assistant. Turn off once all phones are paired.
+  dial_base_port:
+    name: DIAL base port
+    description: First port for LAN discovery (+1 per speaker).
+  log_level:
+    name: Log level
